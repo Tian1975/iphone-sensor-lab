@@ -1,0 +1,9 @@
+export function fmt(v,d=2){return Number.isFinite(v)?v.toFixed(d):"—";}
+export function setChip(id,text,state=""){const el=document.getElementById(id);el.textContent=text;el.className="chip "+state;}
+export function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
+export function drawSpectrum(canvas,bins){const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);const n=64,step=w/n;for(let i=0;i<n;i++){const v=(bins[Math.floor(i*bins.length/n)]||0)/255;const bh=Math.max(2,v*h*.92);c.fillStyle="#6be0d1";c.fillRect(i*step+2,h-bh,Math.max(1,step-4),bh);}}
+export function renderSessions(sessions,actions){
+ const root=document.getElementById("sessionsList");root.replaceChildren();
+ if(!sessions.length){root.innerHTML='<p class="muted">Encara no hi ha sessions desades.</p>';return;}
+ for(const s of sessions){const row=document.createElement("div");row.className="session-item";const meta=document.createElement("div");meta.className="session-meta";const title=document.createElement("strong");title.textContent=s.name;const sub=document.createElement("small");sub.textContent=new Date(s.startedAt).toLocaleString("ca-ES")+" · "+s.samples.length+" mostres";meta.append(title,sub);const btns=document.createElement("div");btns.className="session-actions";const csv=document.createElement("button");csv.className="icon-button";csv.textContent="CSV";csv.addEventListener("click",()=>actions.export(s));const del=document.createElement("button");del.className="icon-button";del.textContent="✕";del.setAttribute("aria-label","Eliminar sessió");del.addEventListener("click",()=>actions.remove(s.id));btns.append(csv,del);row.append(meta,btns);root.append(row);}
+}

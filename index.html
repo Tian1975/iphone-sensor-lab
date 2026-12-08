@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d14">
+  <meta name="description" content="Laboratori personal de sensors per a iPhone">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>iPhone Sensor Lab</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">SL</div>
+    <div class="brand-copy">
+      <div class="eyebrow">LABORATORI PERSONAL</div>
+      <h1>Sensor Lab <span>v0.1</span></h1>
+    </div>
+    <div class="status-pill"><i id="appStatusDot"></i><span id="appStatus">Preparat</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">CONTROL DE SENSORS</p>
+        <h2>Explora el teu<br><em>entorn.</em></h2>
+        <p class="muted">Dades del dispositiu en temps real. Les mesures es desen localment al teu iPhone.</p>
+      </div>
+      <div class="hero-orb" aria-hidden="true"><div class="orb-ring"></div><div class="orb-core"></div></div>
+    </section>
+
+    <section class="section-head">
+      <div><p class="eyebrow">01 / INSTRUMENTACIÓ</p><h2>Sensors</h2></div>
+      <span class="live-label"><i></i> ESTAT EN DIRECTE</span>
+    </section>
+
+    <section class="sensor-grid">
+      <article class="sensor-card" id="motionCard">
+        <div class="card-top"><span class="sensor-icon">↗</span><span class="chip" id="motionState">En espera</span></div>
+        <h3>Moviment</h3><p class="muted small">Acceleració · Giroscopi</p>
+        <div class="metric-row">
+          <div><strong id="accX">—</strong><small>X · m/s²</small></div>
+          <div><strong id="accY">—</strong><small>Y · m/s²</small></div>
+          <div><strong id="accZ">—</strong><small>Z · m/s²</small></div>
+        </div>
+        <div class="mini-readout"><span>Rotació</span><b id="rotationReadout">—</b></div>
+        <button class="button button-secondary sensor-toggle" data-sensor="motion">Activar moviment</button>
+      </article>
+
+      <article class="sensor-card" id="orientationCard">
+        <div class="card-top"><span class="sensor-icon">⌖</span><span class="chip" id="orientationState">En espera</span></div>
+        <h3>Orientació</h3><p class="muted small">Brúixola · Inclinació</p>
+        <div class="compass-wrap"><div class="compass"><span>N</span><span>E</span><span>S</span><span>O</span><div id="compassNeedle"></div></div></div>
+        <div class="metric-row two">
+          <div><strong id="heading">—</strong><small>Rumb · °</small></div>
+          <div><strong id="tilt">—</strong><small>Inclinació · °</small></div>
+        </div>
+        <button class="button button-secondary sensor-toggle" data-sensor="orientation">Activar orientació</button>
+      </article>
+
+      <article class="sensor-card" id="gpsCard">
+        <div class="card-top"><span class="sensor-icon">◎</span><span class="chip" id="gpsState">En espera</span></div>
+        <h3>Posició GPS</h3><p class="muted small">Coordenades · Precisió</p>
+        <div class="gps-coordinate"><strong id="latitude">—</strong><small>LATITUD</small></div>
+        <div class="gps-coordinate"><strong id="longitude">—</strong><small>LONGITUD</small></div>
+        <div class="mini-readout"><span>Precisió estimada</span><b id="gpsAccuracy">—</b></div>
+        <button class="button button-secondary sensor-toggle" data-sensor="gps">Activar GPS</button>
+      </article>
+
+      <article class="sensor-card" id="audioCard">
+        <div class="card-top"><span class="sensor-icon">≋</span><span class="chip" id="audioState">En espera</span></div>
+        <h3>Àudio</h3><p class="muted small">Micròfon · Espectre</p>
+        <div class="audio-meter"><canvas id="audioCanvas" width="600" height="150" aria-label="Espectre d'àudio"></canvas></div>
+        <div class="mini-readout"><span>Nivell relatiu</span><b id="audioLevel">—</b></div>
+        <button class="button button-secondary sensor-toggle" data-sensor="audio">Activar micròfon</button>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-head compact">
+        <div><p class="eyebrow">02 / ADQUISICIÓ</p><h2>Enregistrament</h2></div>
+        <span class="chip" id="recordState">Aturat</span>
+      </div>
+      <div class="record-summary">
+        <div><small>Durada</small><strong id="recordDuration">00:00</strong></div>
+        <div><small>Mostres</small><strong id="sampleCount">0</strong></div>
+        <div><small>Sessió</small><strong id="sessionLabel">—</strong></div>
+      </div>
+      <label class="field-label" for="sessionName">Nom de l'experiment</label>
+      <input id="sessionName" maxlength="60" placeholder="Ex. Prova de vibracions">
+      <div class="button-row">
+        <button class="button button-primary" id="startRecord">● Iniciar captura</button>
+        <button class="button button-danger" id="stopRecord" disabled>■ Aturar</button>
+      </div>
+      <p class="hint">La captura desa les dades dels sensors que hagis activat. La captura en segon pla no està garantida per iOS.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head compact">
+        <div><p class="eyebrow">03 / HISTÒRIC</p><h2>Sessions guardades</h2></div>
+        <button class="text-button" id="refreshSessions">Actualitzar</button>
+      </div>
+      <div id="sessionsList" class="sessions-list"><p class="muted">Encara no hi ha sessions desades.</p></div>
+    </section>
+
+    <section class="panel info-panel">
+      <p class="eyebrow">NOTES DEL LABORATORI</p>
+      <p id="permissionNote">Activa cada sensor manualment. Safari pot demanar permisos i pot no oferir totes les dades en tots els models o versions d'iOS.</p>
+      <p class="hint">Aquest laboratori és experimental. No és un instrument calibrat ni substitueix equips professionals de mesura.</p>
+    </section>
+  </main>
+
+  <footer><span>IPHONE SENSOR LAB</span><span>v0.1 · DADES LOCALS</span></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
